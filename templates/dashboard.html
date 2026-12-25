@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ultimate-dashboard — BrodTec</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Work+Sans:wght@500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ── Reset & base ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #161617;
+      --surface:   #1e1e1f;
+      --surface2:  #252527;
+      --border:    #333335;
+      --text:      #e8e8e8;
+      --muted:     #8a8a8f;
+      --accent:    #e55925;
+      --accent-h:  #b8431a;
+      --dark:      #e8e8e8;
+      --success:   #50c878;
+      --error:     #ff5555;
+      --warning:   #ffb86c;
+      --info:      #8be9fd;
+      --radius:    8px;
+      --font:      "Work Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-display: "Space Grotesk", "Work Sans", sans-serif;
+      --font-mono: "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      --panel-h:   200px;
+      --shadow:    0 2px 8px rgba(0,0,0,0.35);
+    }
+
+    html { font-size: 16px; }
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { color: var(--accent-h); }
+
+    /* ── Header ── */
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 0 1.25rem;
+      position: sticky;
+      top: 0;
+      background: rgba(22,22,23,0.92);
+      backdrop-filter: blur(8px);
+      z-index: 40;
+      box-shadow: var(--shadow);
+    }
+    nav {
+      max-width: 1800px;
+      margin: 0 auto;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .brand {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--dark);
+      letter-spacing: -.01em;
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+      text-decoration: none;
+    }
+    .brand-subtitle {
+      font-family: var(--font-mono);
+      font-size: .62rem;
+      color: var(--muted);
+      font-weight: 400;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      display: block;
+      margin-top: -.1rem;
+    }
+    .nav-left, .nav-right {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+    }
+    .health-pill {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      padding: .22rem .7rem;
+      border-radius: 999px;
+      font-size: .78rem;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      white-space: nowrap;
+    }
+    .health-pill .dot {
+      width: 8px; height: 8px; border-radius: 50%; background: var(--success);
+    }
+    .health-pill.status-warning .dot { background: var(--warning); }
+    .health-pill.status-critical .dot { background: var(--error); }
+    .health-pill.status-ok .dot { background: var(--success); }
+    .mute-toggle {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: .22rem .6rem;
+      font-size: .78rem;
+      cursor: pointer;
+      color: var(--muted);
+      font-family: var(--font);
+    }
+    .mute-toggle.muted { color: var(--error); border-color: var(--error); }
+    .mute-toggle:hover { border-color: var(--accent); color: var(--dark); }
+    .btn-ack-all {
+      background: var(--accent);
+      color: #fff !important;
+      border: none;
+      border-radius: 999px;
+      padding: .25rem .85rem;
+      font-size: .78rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-ack-all:hover { background: var(--accent-h); }
+    .btn-ack-all:disabled { opacity: .5; cursor: default; }
+
+    /* ── Main ── */
+    main {
+      flex: 1;
+      max-width: 1800px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1rem 1rem 2rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: .85rem;
+      align-items: start;
+    }
+
+    /* ── Panels (htop-style compact) ── */
+    .panel {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      height: var(--panel-h);
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .panel.needs-attention {
+      border-color: var(--error);
+      box-shadow: var(--shadow), 0 0 0 3px rgba(255,85,85,0.18);
+    }
+    .panel.needs-attention.critical { border-color: var(--error); }
+    .panel.needs-attention.warning { border-color: var(--warning); }
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: .5rem .75rem;
+      background: var(--surface2);
+      border-bottom: 1px solid var(--border);
+      cursor: default;
+      user-select: none;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: .82rem;
+      letter-spacing: -.01em;
+    }
+    .panel-title-wrap { display: flex; align-items: center; gap: .5rem; }
+    .panel-expand {
+      background: none; border: 1px solid var(--border); border-radius: 6px;
+      padding: .1rem .5rem; font-size: .68rem; cursor: pointer;
+      color: var(--muted); font-family: var(--font-mono); font-weight: 700;
+    }
+    .panel-expand:hover { border-color: var(--accent); color: var(--dark); }
+    .panel-expand.expanded { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .panel-severity {
+      font-family: var(--font-mono); font-size: .64rem; font-weight: 700;
+      padding: .08rem .45rem; border-radius: 6px;
+      background: var(--border); color: var(--muted);
+      text-transform: uppercase; letter-spacing: .02em;
+    }
+    .panel-severity.sev-critical { background: var(--error); color: #fff; }
+    .panel-severity.sev-warning { background: var(--warning); color: #1a1a1a; }
+    .panel-severity.sev-info { background: var(--info); color: #1a1a1a; }
+    .panel-severity.sev-ok { background: var(--success); color: #1a1a1a; }
+
+    .panel-body {
+      flex: 1;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      padding: .6rem .75rem;
+    }
+    .panel-body.compact { display: grid; grid-template-rows: 1fr; gap: .35rem; }
+    .panel-body.detail { grid-template-rows: 1fr auto; }
+
+    .panel-empty {
+      padding: .75rem; color: var(--muted); font-size: .82rem;
+      font-style: italic; text-align: center; font-family: var(--font-mono);
+    }
+
+    /* ── Metrics / bars ── */
+    .metric {
+      display: flex;
+      align-items: baseline;
+      gap: .5rem;
+      font-family: var(--font-mono);
+      font-size: .8rem;
+      border-bottom: 1px solid rgba(255,255,255,0.03);
+      padding-bottom: .25rem;
+      margin-bottom: .2rem;
+    }
+    .metric:last-child { border-bottom: none; margin-bottom: 0; }
+    .metric-label {
+      color: var(--muted); font-size: .72rem; text-transform: uppercase;
+      letter-spacing: .03em; width: 5.6rem; flex-shrink: 0;
+    }
+    .metric-value {
+      font-variant-numeric: tabular-nums; font-weight: 700;
+      min-width: 6.2rem; text-align: right;
+    }
+    .metric-bar {
+      flex: 1; height: 7px; background: var(--border); border-radius: 4px;
+      overflow: hidden; margin-top: 2px; margin-left: 5.6rem;
+    }
+    .metric-bar-fill {
+      height: 100%; border-radius: 4px; transition: width .3s, background-color .2s;
+    }
+    .bar-ok { background: var(--success); }
+    .bar-warning { background: var(--warning); color: #1a1a1a; }
+    .bar-critical { background: var(--error); }
+
+    .metric-inline {
+      display: flex; align-items: baseline; gap: .5rem;
+      font-family: var(--font-mono); font-size: .8rem;
+      border-bottom: 1px solid rgba(255,255,255,0.03);
+      padding-bottom: .25rem; margin-bottom: .2rem;
+    }
+    .metric-inline:last-child { border-bottom: none; margin-bottom: 0; }
+    .kv { color: var(--text); }
+    .kv.muted { color: var(--muted); font-weight: 500; }
+
+    .panel-footer {
+      padding: .35rem .75rem; border-top: 1px solid var(--border);
+      background: var(--surface2);
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: .7rem; color: var(--muted); font-family: var(--font-mono);
+    }
+
+    /* ── Status chips ── */
+    .chip {
+      display: inline-block; padding: .05rem .35rem; border-radius: 6px;
+      font-size: .68rem; font-weight: 700; font-family: var(--font-mono);
+      text-transform: uppercase; letter-spacing: .02em;
+    }
+    .chip-ok { background: var(--success); color: #1a1a1a; }
+    .chip-warning { background: var(--warning); color: #1a1a1a; }
+    .chip-critical { background: var(--error); color: #fff; }
+    .chip-info { background: var(--info); color: #1a1a1a; }
+
+    /* ── Alerts / toasts ── */
+    .toast-container {
+      position: fixed; top: 70px; right: 1rem; z-index: 100;
+      display: flex; flex-direction: column; gap: .5rem; pointer-events: none;
+      max-width: 420px;
+    }
+    .toast {
+      pointer-events: auto;
+      border: 1px solid var(--border); border-radius: var(--radius);
+      padding: .75rem 1rem; background: var(--surface2);
+      box-shadow: var(--shadow); animation: slideIn .25s ease;
+      display: flex; gap: .75rem; align-items: flex-start;
+    }
+    @keyframes slideIn { from { transform: translateX(120px); opacity: 0; } to { transform: none; opacity: 1; } }
+    .toast.critical { border-left: 4px solid var(--error); background: #2a1b1b; }
+    .toast.warning { border-left: 4px solid var(--warning); background: #2a241b; }
+    .toast.info { border-left: 4px solid var(--info); background: #1b242a; }
+    .toast-icon { font-size: 1.1rem; line-height: 1; flex-shrink: 0; }
+    .toast-body { flex: 1; min-width: 0; }
+    .toast-title { font-family: var(--font-display); font-weight: 700; font-size: .85rem; margin-bottom: .15rem; }
+    .toast-critical .toast-title { color: var(--error); }
+    .toast-warning .toast-title { color: var(--warning); }
+    .toast-info .toast-title { color: var(--info); }
+    .toast-msg { font-family: var(--font-mono); font-size: .74rem; color: var(--muted); line-height: 1.4; }
+    .toast-meta { font-family: var(--font-mono); font-size: .62rem; color: var(--muted); margin-top: .35rem; }
+    .toast-dismiss {
+      background: none; border: 1px solid var(--border); border-radius: 6px;
+      padding: .15rem .45rem; font-size: .66rem; cursor: pointer;
+      color: var(--muted); font-family: var(--font-mono); font-weight: 700;
+      align-self: flex-start;
+    }
+    .toast-dismiss:hover { border-color: var(--accent); color: var(--dark); }
+
+    /* ── Alert detail modal ── */
+    .modal { position: fixed; inset: 0; z-index: 200; display: none; align-items: center; justify-content: center; }
+    .modal-backdrop { position: absolute; inset: 0; background: rgba(0,0,0,.6); backdrop-filter: blur(3px); }
+    .modal-card { position: relative; width: min(560px, 92vw); max-height: 82vh; overflow: auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow), 0 0 20px rgba(0,0,0,.4); animation: slideIn .25s ease; }
+    .modal-header { display: flex; align-items: center; justify-content: space-between; padding: .75rem 1rem; border-bottom: 1px solid var(--border); background: var(--surface2); }
+    .modal-title { font-family: var(--font-display); font-weight: 700; font-size: .9rem; color: var(--text); }
+    .modal-close { background: none; border: none; font-size: 1.1rem; cursor: pointer; color: var(--muted); padding: 0 .3rem; line-height: 1; }
+    .modal-close:hover { color: var(--dark); }
+    .modal-body { padding: 1rem; font-family: var(--font-mono); font-size: .78rem; color: var(--text); line-height: 1.5; }
+    .modal-body .row { display: flex; gap: .5rem; margin-bottom: .4rem; }
+    .modal-body .k { width: 9rem; flex-shrink: 0; color: var(--muted); font-size: .72rem; text-transform: uppercase; letter-spacing: .03em; }
+    .modal-body .v { flex: 1; min-width: 0; }
+    .modal-body .details { margin-top: .6rem; font-size: .72rem; color: var(--muted); white-space: pre-wrap; word-break: break-word; }
+    .modal-footer { display: flex; justify-content: flex-end; gap: .5rem; padding: .6rem 1rem; border-top: 1px solid var(--border); background: var(--surface2); }
+    .modal-footer button { padding: .35rem .8rem; font-size: .76rem; border-radius: 6px; border: 1px solid var(--border); background: var(--surface2); color: var(--text); cursor: pointer; font-family: var(--font-mono); font-weight: 700; }
+    .modal-footer button:hover { border-color: var(--accent); color: var(--dark); }
+    .modal-footer .btn-ack { background: var(--error); color: #fff; border-color: var(--error); }
+    .modal-footer .btn-ack:hover { background: #b03a2e; border-color: #b03a2e; }
+    .modal-footer .btn-close { background: var(--surface2); }
+
+    /* ── Flash ── */
+    .flash {
+      position: fixed; top: 70px; left: 1rem; z-index: 101;
+      padding: .75rem 1rem; border-radius: var(--radius);
+      font-size: .85rem; display: none; align-items: center; gap: .5rem;
+      border: 1px solid var(--border); box-shadow: var(--shadow);
+    }
+    .flash.show { display: flex; }
+    .flash-error { background: #2a1b1b; color: var(--error); border-color: var(--error); }
+    .flash-success { background: #1b2a1b; color: var(--success); border-color: var(--success); }
+    .flash-info { background: #1b242a; color: var(--info); border-color: var(--info); }
+
+    /* ── Footer ── */
+    footer {
+      border-top: 1px solid var(--border); text-align: center; padding: 1rem;
+      font-size: .72rem; color: var(--muted); background: var(--surface2);
+      font-family: var(--font-mono);
+    }
+
+    /* ── Utilities ── */
+    .hidden { display: none !important; }
+    .text-ok { color: var(--success); } .text-warning { color: var(--warning); } .text-critical { color: var(--error); } .text-info { color: var(--info); }
+    .text-mono { font-family: var(--font-mono); }
+    .text-small { font-size: .72rem; color: var(--muted); }
+    .btn-compact {
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 6px; padding: .15rem .5rem; font-size: .7rem;
+      cursor: pointer; color: var(--muted); font-family: var(--font-mono); font-weight: 700;
+    }
+    .btn-compact:hover { border-color: var(--accent); color: var(--dark); }
+  </style>
+</head>
+<body>
+  <header>
+    <nav>
+      <a class="brand" href="/">
+        <div>
+          <span>ultimate-dashboard</span>
+          <span class="brand-subtitle">System Monitor &#8226; root</span>
+        </div>
+      </a>
+      <div class="nav-left">
+        <div class="health-pill status-ok" id="health-pill">
+          <span class="dot"></span><span id="health-status">OK</span>
+          <span id="health-load">load —</span>
+          <span id="health-uptime">up —</span>
+        </div>
+        <button class="mute-toggle" id="mute-toggle" title="Mute/unmute alert sound">&#128266; sound on</button>
+      </div>
+      <div class="nav-right">
+        <button class="btn-ack-all" id="btn-ack-all" disabled>Ack all alerts</button>
+      </div>
+    </nav>
+  </header>
+
+  <div class="flash flash-error" id="flash-error"><span>&#10060;</span><span id="flash-msg"></span></div>
+  <div class="flash flash-success" id="flash-success"><span>&#10003;</span><span id="flash-msg-ok"></span></div>
+
+  <main id="dashboard-grid"></main>
+
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Alert detail modal -->
+  <div class="modal" id="alert-modal" style="display:none;">
+    <div class="modal-backdrop" onclick="hideAlertModal()"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <span class="modal-title" id="alert-modal-title">Alert details</span>
+        <button class="modal-close" onclick="hideAlertModal()">&#10006;</button>
+      </div>
+      <div class="modal-body" id="alert-modal-body"></div>
+      <div class="modal-footer">
+        <button class="btn-ack" id="alert-modal-ack" onclick="ackToastFromModal()">Acknowledge</button>
+        <button class="btn-close" onclick="hideAlertModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    ultimate-dashboard &#8226; local server &#8226; GPLv3+ &#8226; <span id="server-time"></span>
+  </footer>
+
+  <!-- Sound -->
+  <audio id="alert-sound" src=""></audio>
+
+  <script>
+    const POLL_VISIBLE = 4000;
+    const POLL_HIDDEN = 60000;
+    const POLL_HEALTH = 12000;
+    const TOAST_TTL_MS = 45000;   // significant amount of time
+    const TOAST_MAX = 12;
+
+    let soundEnabled = false;
+    let audioCtxStarted = false;
+    let alertSound = document.getElementById('alert-sound');
+    let panels = {};
+    let lastHealth = {};
+    let alerts = [];
+    let pollTimers = {};
+    let toasts = [];   // {id, severity, title, msg, meta, createdAt, dismissed}
+    let panelExpanded = new Set();
+
+    // ── Helpers ──
+    function $ (sel) { return document.querySelector(sel); }
+    function $$ (sel) { return Array.from(document.querySelectorAll(sel)); }
+
+    function fmtBytes (b) {
+      if (b == null) return '—';
+      const units = ['B','KB','MB','GB','TB','PB'];
+      let i = 0, v = b;
+      while (v >= 1024 && i < units.length - 1) { v /= 1024; i++; }
+      return v.toFixed(1) + ' ' + units[i];
+    }
+    function fmtSec (s) {
+      if (s == null) return '—';
+      s = Math.floor(s);
+      const h = Math.floor(s / 3600); const m = Math.floor((s % 3600) / 60); const sec = s % 60;
+      return (h > 0 ? h + 'h ' : '') + (m > 0 ? m + 'm ' : '') + sec + 's';
+    }
+    function sevClass (v, crit, warn) {
+      if (v == null) return 'ok';
+      if (v >= crit) return 'critical';
+      if (v >= warn) return 'warning';
+      return 'ok';
+    }
+    function barColor (v, crit, warn) {
+      const s = sevClass(v, crit, warn);
+      return s === 'critical' ? 'bar-critical' : s === 'warning' ? 'bar-warning' : 'bar-ok';
+    }
+    function esc (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]); }
+
+    // ── Sound ──
+    function initSound () {
+      if (audioCtxStarted) return;
+      audioCtxStarted = true;
+      const cfgSound = (window.__CONFIG && window.__CONFIG.alerts && window.__CONFIG.alerts.sound_file) || '';
+      if (cfgSound) alertSound.src = cfgSound;
+    }
+    function setMute (muted) {
+      soundEnabled = !muted;
+      const btn = $('#mute-toggle');
+      btn.innerHTML = soundEnabled ? '&#128266; sound on' : '&#128263; sound off';
+      btn.className = 'mute-toggle' + (soundEnabled ? '' : ' muted');
+      initSound();
+    }
+    function playAlertSound (severity) {
+      if (!soundEnabled || severity !== 'critical') return;
+      initSound();
+      const p = alertSound.play();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+    }
+
+    // ── Panels ──
+    function createPanel (id, title, endpoint, renderFn, severityFn) {
+      const el = document.createElement('div');
+      el.className = 'panel';
+      el.id = 'panel-' + id;
+      el.dataset.endpoint = endpoint;
+      el.dataset.id = id;
+      el.innerHTML = `
+        <div class="panel-header">
+          <div class="panel-title-wrap">
+            <button class="panel-expand" onclick="toggleExpand('${id}')">&#9660;</button>
+            <span class="panel-title">${esc(title)}</span>
+          </div>
+          <div class="panel-severity sev-ok" id="sev-${id}">ok</div>
+        </div>
+        <div class="panel-body compact" id="body-${id}">
+          <div class="panel-empty">Loading&#8230;</div>
+        </div>
+        <div class="panel-footer">
+          <span id="foot-${id}">—</span>
+        </div>
+      `;
+      $('#dashboard-grid').appendChild(el);
+      panels[id] = { el, renderFn, severityFn, endpoint, lastData: null, needsAttention: false, timer: null };
+      return el;
+    }
+
+    function toggleExpand (id) {
+      const p = panels[id];
+      if (!p) return;
+      const el = p.el;
+      const body = $('#body-' + id);
+      const btn = el.querySelector('.panel-expand');
+      const wasExpanded = panelExpanded.has(id);
+      if (wasExpanded) panelExpanded.delete(id); else panelExpanded.add(id);
+      const expanded = !wasExpanded;
+      if (expanded) {
+        el.classList.add('expanded-tall');
+        el.style.height = 'auto';
+        btn.classList.add('expanded');
+        btn.innerHTML = '&#9650;';
+        visiblePanels.add(id);
+        startPanelPoll(id);
+        fetchPanel(id);
+      } else {
+        el.classList.remove('expanded-tall');
+        el.style.height = '';
+        btn.classList.remove('expanded');
+        btn.innerHTML = '&#9660;';
+        visiblePanels.delete(id);
+        stopPanelPoll(id);
+        if (p.lastData) p.renderFn(el, body, p.lastData);
+      }
+    }
+
+    // ── Two-tier polling ──
+    const visiblePanels = new Set();
+
+    function startPanelPoll (id) {
+      stopPanelPoll(id);
+      const p = panels[id];
+      p.timer = setInterval(() => fetchPanel(id), POLL_VISIBLE);
+    }
+    function stopPanelPoll (id) {
+      const p = panels[id];
+      if (p.timer) { clearInterval(p.timer); p.timer = null; }
+    }
+
+    async function fetchPanel (id) {
+      const p = panels[id];
+      if (!p) return;
+      const el = p.el;
+      const body = $('#body-' + id);
+      try {
+        const res = await fetch(p.endpoint);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        p.lastData = data;
+        p.renderFn(el, body, data);
+        evaluatePanelAttention(id, data);
+        updateFooter(id, data);
+      } catch (e) {
+        body.innerHTML = '<div class="panel-empty">Error: ' + esc(e.message) + '</div>';
+      }
+    }
+
+    function evaluatePanelAttention (id, data) {
+      const p = panels[id];
+      const sevEl = $('#sev-' + id);
+      let severity = 'ok';
+      if (p.severityFn) severity = p.severityFn(data) || 'ok';
+      sevEl.className = 'panel-severity sev-' + severity;
+      sevEl.textContent = severity.charAt(0).toUpperCase() + severity.slice(1);
+
+      const el = p.el;
+      el.classList.remove('needs-attention', 'critical', 'warning');
+      const needs = severity !== 'ok';
+      p.needsAttention = needs;
+      if (needs) {
+        el.classList.add('needs-attention', severity);
+        playAlertSound(severity);
+        addToast(severity, p.el.querySelector('.panel-title').textContent, severityToMessage(severity, data), new Date().toISOString(), id, data);
+      }
+      updateHealthPill();
+      updateAckAll();
+    }
+
+    function severityToMessage (sev, data) {
+      if (sev === 'critical') return 'Critical threshold exceeded';
+      if (sev === 'warning') return 'Warning threshold exceeded';
+      return 'Info';
+    }
+
+    // ── Always-on health ──
+    async function pollHealth () {
+      try {
+        const res = await fetch('/api/health');
+        if (!res.ok) return;
+        const data = await res.json();
+        lastHealth = data;
+        renderHealthPanel(null, null, data);
+      } catch (e) { /* silent */ }
+    }
+    function renderHealthPanel (el, body, h) {
+      $('#health-status').textContent = (h.status || 'ok').toUpperCase();
+      $('#health-pill').className = 'health-pill status-' + (h.status || 'ok');
+      $('#health-load').textContent = 'load ' + (h.load_average && h.load_average['1min'] != null ? h.load_average['1min'].toFixed(2) : '—');
+      $('#health-uptime').textContent = 'up ' + (h.uptime_seconds != null ? fmtSec(h.uptime_seconds) : '—');
+    }
+    function updateHealthPill () {
+      let worst = 'ok';
+      const rank = { ok: 0, warning: 1, critical: 2 };
+      for (const id of Object.keys(panels)) {
+        const sevEl = $('#sev-' + id);
+        if (!sevEl) continue;
+        let sev = 'ok';
+        if (sevEl.className.indexOf('sev-critical') !== -1) sev = 'critical';
+        else if (sevEl.className.indexOf('sev-warning') !== -1) sev = 'warning';
+        if (rank[sev] > rank[worst]) worst = sev;
+      }
+      const pill = $('#health-pill');
+      const status = $('#health-status');
+      if (pill) pill.className = 'health-pill status-' + worst;
+      if (status) status.textContent = worst.charAt(0).toUpperCase() + worst.slice(1);
+    }
+
+    // ── Alerts / toasts ──
+    async function fetchAlerts () {
+      try {
+        const res = await fetch('/api/alerts?acknowledged=false&limit=50');
+        if (!res.ok) return;
+        const data = await res.json();
+        alerts = data.alerts || [];
+        renderToasts();
+        updateAckAll();
+        updateHealthPill();
+        if (alerts.some(a => a.severity === 'critical')) playAlertSound('critical');
+      } catch (e) { /* silent */ }
+    }
+    function addToast (severity, title, msg, createdAt, source, details) {
+      // Dedupe identical recent toasts
+      const key = severity + '|' + title;
+      if (toasts.some(t => !t.dismissed && t.key === key && Date.now() - new Date(t.createdAt).getTime() < 30000)) return;
+      const t = { id: Date.now() + Math.random(), key, severity, title, msg, meta: createdAt, source, details, createdAt, dismissed: false };
+      toasts.unshift(t);
+      if (toasts.length > TOAST_MAX) toasts.length = TOAST_MAX;
+      renderToasts();
+      // Auto-dismiss after TTL
+      setTimeout(() => { t.dismissed = true; renderToasts(); }, TOAST_TTL_MS);
+    }
+    function dismissToast (id) {
+      const t = toasts.find(x => x.id === id);
+      if (t) { t.dismissed = true; renderToasts(); }
+    }
+    function dismissAllToasts () {
+      toasts.forEach(t => { t.dismissed = true; });
+      renderToasts();
+    }
+    function formatDetailValue (v) {
+      if (v == null) return '—';
+      if (Array.isArray(v)) {
+        if (v.length === 0) return '(none)';
+        // Array of objects -> render each as readable line
+        if (typeof v[0] === 'object') {
+          return v.map(item => {
+            if (typeof item !== 'object' || item == null) return esc(String(item));
+            const parts = Object.entries(item).map(([kk, vv]) => esc(kk) + ': ' + esc(String(vv))).join('; ');
+            return parts;
+          }).join(' | ');
+        }
+        return v.map(x => esc(String(x))).join(', ');
+      }
+      if (typeof v === 'object') {
+        return Object.entries(v).map(([kk, vv]) => esc(kk) + ': ' + esc(String(vv))).join('; ');
+      }
+      return esc(String(v));
+    }
+
+    function showToastDetail (id) {
+      const t = toasts.find(x => x.id === id);
+      if (!t) return;
+      const details = t.details || {};
+      const detailRows = Object.entries(details).map(([k, v]) => `
+        <div class="row"><span class="k">${esc(k)}</span><span class="v">${formatDetailValue(v)}</span></div>
+      `).join('');
+      const body = document.getElementById('alert-modal-body');
+      const ackBtn = document.getElementById('alert-modal-ack');
+      document.getElementById('alert-modal-title').textContent = t.severity.toUpperCase() + ' — ' + esc(t.title);
+      body.innerHTML = `
+        <div class="row"><span class="k">Source</span><span class="v">${esc(t.source || '—')}</span></div>
+        <div class="row"><span class="k">Severity</span><span class="v" style="text-transform:uppercase">${esc(t.severity)}</span></div>
+        <div class="row"><span class="k">Message</span><span class="v">${esc(t.msg)}</span></div>
+        <div class="row"><span class="k">Time</span><span class="v">${esc(t.meta || t.createdAt)}</span></div>
+        ${detailRows ? `<div class="details">${detailRows}</div>` : ''}
+      `;
+      ackBtn.style.display = t.acknowledged ? 'none' : 'inline-block';
+      document.getElementById('alert-modal').style.display = 'flex';
+    }
+    function hideAlertModal () {
+      document.getElementById('alert-modal').style.display = 'none';
+    }
+    function ackToastFromModal () {
+      const t = toasts.find(x => !x.dismissed && document.getElementById('alert-modal-title').textContent.endsWith(' — ' + esc(x.title)));
+      if (!t) { hideAlertModal(); return; }
+      fetch('/api/alerts', { method: 'GET' }).then(async res => {
+        const data = await res.json();
+        for (const a of (data.alerts || [])) {
+          if (!a.acknowledged && a.source === t.source && a.severity === t.severity && a.message === t.msg) {
+            await fetch('/api/alerts/acknowledge', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: a.id }) });
+          }
+        }
+        fetchAlerts();
+        hideAlertModal();
+        showFlash('Alert acknowledged.', 'success');
+      }).catch(() => { hideAlertModal(); });
+    }
+    function renderToasts () {
+      const container = $('#toast-container');
+      const active = toasts.filter(t => !t.dismissed);
+      container.innerHTML = active.map(t => `
+        <div class="toast ${t.severity}" onclick="showToastDetail(${t.id})" title="Click for details">
+          <span class="toast-icon">${t.severity === 'critical' ? '&#10007;' : t.severity === 'warning' ? '&#9888;' : '&#128172;'}</span>
+          <div class="toast-body">
+            <div class="toast-title toast-${t.severity}">${esc(t.title)}</div>
+            <div class="toast-msg">${esc(t.msg)}</div>
+            <div class="toast-meta">${esc(t.meta)}</div>
+          </div>
+          <button class="toast-dismiss" onclick="event.stopPropagation(); dismissToast(${t.id})">dismiss</button>
+        </div>
+      `).join('');
+      if (active.length) {
+        // ensure container visible
+        container.style.display = 'flex';
+      }
+    }
+    async function ackAlert (id) {
+      try {
+        await fetch('/api/alerts/acknowledge', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) });
+        fetchAlerts();
+        showFlash('Alert acknowledged.', 'success');
+      } catch (e) { showFlash('Failed to acknowledge alert.', 'error'); }
+    }
+    async function ackAll () {
+      try {
+        await fetch('/api/alerts/acknowledge-all', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({}) });
+        fetchAlerts();
+        dismissAllToasts();
+        showFlash('All alerts acknowledged.', 'success');
+      } catch (e) { showFlash('Failed to acknowledge alerts.', 'error'); }
+    }
+    function updateAckAll () {
+      const btn = $('#btn-ack-all');
+      const unack = alerts.filter(a => !a.acknowledged).length;
+      btn.disabled = unack === 0;
+    }
+
+    // ── UI flashes ──
+    function showFlash (msg, type) {
+      const el = $('#flash-' + type);
+      const msgEl = type === 'success' ? $('#flash-msg-ok') : $('#flash-msg');
+      if (msgEl) msgEl.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 4000);
+    }
+
+    // ── Clock ──
+    function tickClock () {
+      $('#server-time').textContent = new Date().toLocaleString();
+    }
+    setInterval(tickClock, 1000);
+    tickClock();
+
+    // ── Footer per panel ──
+    function updateFooter (id, data) {
+      const el = $('#foot-' + id);
+      if (!el) return;
+      const ts = data.timestamp || '';
+      const short = ts.length > 16 ? ts.slice(11, 19) : ts;
+      el.textContent = 'updated ' + short;
+    }
+
+    // ── Initialize ──
+    async function init () {
+      // Load config (sound settings, thresholds)
+      try {
+        const res = await fetch('/api/config');
+        if (res.ok) {
+          const cfg = await res.json();
+          window.__CONFIG = cfg;
+          const sEnabled = cfg.alerts && cfg.alerts.sound_enabled === true;
+          setMute(!sEnabled);
+        }
+      } catch (e) { /* use defaults */ }
+
+      $('#mute-toggle').onclick = () => setMute(soundEnabled);
+      $('#btn-ack-all').onclick = ackAll;
+
+      // Create all panels (all visible in compact summarized form)
+      createPanel('health',   'System Health',   '/api/health',   renderHealthPanel,   healthSeverity);
+      createPanel('cpu',      'CPU',             '/api/cpu',      renderCpuPanel,      cpuSeverity);
+      createPanel('memory',   'Memory & Swap',   '/api/memory',   renderMemoryPanel,   memorySeverity);
+      createPanel('disk',     'Disk Usage',      '/api/disk',     renderDiskPanel,     diskSeverity);
+      createPanel('network',  'Network',         '/api/network',  renderNetworkPanel,  networkSeverity);
+      createPanel('gpu',      'GPU',             '/api/gpu',      renderGpuPanel,      gpuSeverity);
+      createPanel('nvram',    'NVRAM / NVMe',    '/api/nvram',    renderNvramPanel,    nvramSeverity);
+      createPanel('processes','Processes',       '/api/processes',renderProcessesPanel,processesSeverity);
+      createPanel('security', 'Security / Access','/api/security',renderSecurityPanel,securitySeverity);
+      createPanel('errors',   'Disk / Memory Err','/api/errors',   renderErrorsPanel,   errorsSeverity);
+      createPanel('sensors',  'Temperature Sens','/api/sensors',  renderSensorsPanel,  sensorsSeverity);
+      createPanel('battery',  'Battery / Power', '/api/battery',  renderBatteryPanel,  batterySeverity);
+      createPanel('services', 'Systemd Services','/api/services', renderServicesPanel, servicesSeverity);
+      createPanel('docker',   'Docker',          '/api/docker',   renderDockerPanel,   dockerSeverity);
+      createPanel('logs',     'System Logs',     '/api/logs?lines=15',renderLogsPanel,   logsSeverity);
+      createPanel('sessions', 'User Sessions',   '/api/sessions', renderSessionsPanel, sessionsSeverity);
+      createPanel('ports',    'Listening Ports', '/api/ports',    renderPortsPanel,    portsSeverity);
+      createPanel('updates',  'Pending Updates', '/api/updates',  renderUpdatesPanel,  updatesSeverity);
+      createPanel('ntp',      'NTP / Time Sync', '/api/ntp',      renderNtpPanel,      ntpSeverity);
+      createPanel('cron',     'Cron / At Jobs',  '/api/cron',     renderCronPanel,     cronSeverity);
+
+      // Start background health poller (always-on)
+      setInterval(pollHealth, POLL_HEALTH);
+      pollHealth();
+
+      // Start alerts poller
+      setInterval(fetchAlerts, POLL_HEALTH);
+      fetchAlerts();
+
+      // Expand health panel by default
+      const h = panels['health'];
+      h.el.classList.add('expanded-tall');
+      panelExpanded.add('health');
+      h.el.querySelector('.panel-expand').classList.add('expanded');
+      h.el.querySelector('.panel-expand').innerHTML = '&#9650;';
+      visiblePanels.add('health');
+      startPanelPoll('health');
+      fetchPanel('health');
+
+      // Render every panel with its 4-line summary on startup (stays collapsed)
+      Object.keys(panels).forEach(id => fetchPanel(id));
+    }
+
+    // ── Severity functions (thresholds from config) ──
+    function healthSeverity (h) { return h.status || 'ok'; }
+    function cpuSeverity (d) {
+      const g = d.grouped || {};
+      const p = g.usage_percent == null ? 0 : g.usage_percent;
+      const load = g.load_average && g.load_average['1min'] != null ? g.load_average['1min'] / Math.max(g.cpu_count_logical || 1, 1) : 0;
+      const maxT = Math.max(...(g.temperatures || []).map(t => t.current || 0));
+      if (p >= 90 || load >= 4 || maxT >= 85) return 'critical';
+      if (p >= 75 || load >= 2 || maxT >= 70) return 'warning';
+      return 'ok';
+    }
+    function memorySeverity (d) {
+      const m = (d.memory && d.memory.virtual) || {};
+      const p = m.percent || 0;
+      if (p >= 90) return 'critical';
+      if (p >= 75) return 'warning';
+      return 'ok';
+    }
+    function diskSeverity (d) {
+      const g = d.grouped || {};
+      const p = g.percent || 0;
+      if (p >= 90) return 'critical';
+      if (p >= 75) return 'warning';
+      return 'ok';
+    }
+    function networkSeverity (d) {
+      const ifaces = d.per_interface || [];
+      const bad = ifaces.some(i => (i.errin || 0) > 100 || (i.dropin || 0) > 100);
+      return bad ? 'warning' : 'ok';
+    }
+    function gpuSeverity (d) {
+      const g = d.grouped || {};
+      if (!g.available) return 'ok';
+      const maxT = Math.max(...(d.per_gpu || []).map(gpu => gpu.temperature_c || 0));
+      if (maxT >= 85) return 'critical';
+      if (maxT >= 70) return 'warning';
+      return 'ok';
+    }
+    function nvramSeverity (d) {
+      const g = d.grouped || {};
+      if (g.any_critical_warning) return 'critical';
+      return 'ok';
+    }
+    function processesSeverity (d) {
+      if (d.zombie_count && d.zombie_count > 5) return 'warning';
+      return 'ok';
+    }
+    function securitySeverity (d) {
+      const fails = (d.auth_events || []).filter(a => a.type === 'failed_login').length;
+      if (fails > 10) return 'warning';
+      return 'ok';
+    }
+    function errorsSeverity (d) {
+      const crit = (d.events || []).filter(e => e.severity === 'critical').length;
+      if (crit > 0) return 'critical';
+      return d.count > 0 ? 'warning' : 'ok';
+    }
+    function sensorsSeverity (d) {
+      const maxT = Math.max(...(d.per_sensor || []).map(s => s.current || 0));
+      if (maxT >= 85) return 'critical';
+      if (maxT >= 70) return 'warning';
+      return 'ok';
+    }
+    function batterySeverity () { return 'ok'; }
+    function servicesSeverity (d) { return d.failed_count > 0 ? 'critical' : 'ok'; }
+    function dockerSeverity () { return 'ok'; }
+    function logsSeverity () { return 'ok'; }
+    function sessionsSeverity () { return 'ok'; }
+    function portsSeverity () { return 'ok'; }
+    function updatesSeverity (d) { return d.security_updates > 0 ? 'warning' : 'ok'; }
+    function ntpSeverity (d) { return d.ntp_synced ? 'ok' : 'warning'; }
+    function cronSeverity () { return 'ok'; }
+
+    // ── Render functions (compact summarized) ──
+    function renderHealthPanel (el, body, d) {
+      const expanded = el.classList.contains('expanded-tall');
+      const la = d.load_average || {};
+      const s = sevClass(d.cpu_percent, 90, 75);
+      const s2 = sevClass(d.memory_percent, 90, 75);
+      const s3 = sevClass(d.disk_pressure_percent, 90, 75);
+      let html = `
+        <div class="metric">
+          <span class="metric-label">Status</span>
+          <span class="metric-value ${d.status}">${esc(d.status)}</span>
+        </div>
+        <div class="metric">
+          <span class="metric-label">CPU</span>
+          <span class="metric-value ${s}">${d.cpu_percent != null ? d.cpu_percent.toFixed(1) : '—'}%</span>
+          <div class="metric-bar"><div class="metric-bar-fill ${barColor(d.cpu_percent,90,75)}" style="width:${d.cpu_percent!=null?d.cpu_percent:0}%"></div></div>
+        </div>
+        <div class="metric">
+          <span class="metric-label">Mem</span>
+          <span class="metric-value ${s2}">${d.memory_percent != null ? d.memory_percent.toFixed(1) : '—'}%</span>
+        </div>
+        <div class="metric">
+          <span class="metric-label">Load 1m</span>
+          <span class="metric-value">${la['1min'] != null ? la['1min'].toFixed(2) : '—'}</span>
+        </div>
+      `;
+      if (expanded) {
+        html += `
+        <div class="metric">
+          <span class="metric-label">Disk</span>
+          <span class="metric-value ${s3}">${d.disk_pressure_percent != null ? d.disk_pressure_percent.toFixed(1) : '—'}%</span>
+        </div>
+        <div class="metric">
+          <span class="metric-label">Load/CPU</span>
+          <span class="metric-value">${d.load_per_cpu != null ? d.load_per_cpu.toFixed(2) : '—'}</span>
+        </div>
+        <div class="metric">
+          <span class="metric-label">Uptime</span>
+          <span class="metric-value">${fmtSec(d.uptime_seconds)}</span>
+        </div>
+        `;
+      }
+      body.innerHTML = html;
+    }
+
+    function renderCpuPanel (el, body, d) {
+      const expanded = el.classList.contains('expanded-tall');
+      const g = d.grouped || {};
+      const tempsHtml = (g.temperatures || []).map(t => `<span class="chip ${sevClass(t.current||0,85,70)==='critical'?'chip-critical':sevClass(t.current||0,85,70)==='warning'?'chip-warning':'chip-ok'}">${esc(t.label)}: ${t.current}°C</span>`).join(' ') || '—';
+      let html = `
+        <div class="metric">
+          <span class="metric-label">Usage</span>
+          <span class="metric-value ${sevClass(g.usage_percent,90,75)}">${g.usage_percent != null ? g.usage_percent.toFixed(1) : '—'}%</span>
+          <div class="metric-bar"><div class="metric-bar-fill ${barColor(g.usage_percent,90,75)}" style="width:${g.usage_percent!=null?g.usage_percent:0}%"></div></div>
+        </div>
+        <div class="metric">
+          <span class="metric-label">Load 1m</span>
+          <span class="metric-value">${g.load_average ? g.load_average['1min'].toFixed(2) : '—'}</span>
+        </div>
+        <div class="metric-inline">
+          <span class="metric-label">Top proc</span>
+          <span class="kv text-small">${(d.top_processes||[]).slice(0,3).map(p => esc(p.name||'')+' '+(p.cpu_percent||0).toFixed(0)+'%').join(', ') || '—'}</span>
+        </div>
+        <div class="metric-inline">
+          <span class="metric-label">Temps</span>
+          <span class="kv">${tempsHtml}</span>
+        </div>
+      `;
+      if (expanded) {
+        html += `
+        <div class="metric">
+          <span class="metric-label">User</span>
+          <span class="metric-value">${g.user != null ? g.user.toFixed(1) : '—'}%</span>
+        </div>
+        <div class="metric">
+          <span class="metric-label">System</span>
+          <span class="metric-value">${g.system != null ? g.system.toFixed(1) : '—'}%</span>
+        </div>
+        <div class="metric">
+          <span class="metric-label">IOwait</span>
+          <span class="metric-value">${g.iowait != null ? g.iowait.toFixed(1) : '—'}%</span>
+        </div>
+        <div class="metric-inline">
+          <span class="metric-label">Freq</span>
+          <span class="kv">${g.frequency_range ? g.frequency_range.current_avg.toFixed(0) + ' MHz' : '—'}</span>
+        </div>
+        `;
+      }
+      body.innerHTML = html;
+    }
+
+    function renderMemoryPanel (el, body, d) {
+      const expanded = el.classList.contains('expanded-tall');
+      const m = (d.memory && d.memory.virtual) || {};
+      const sw = (d.memory && d.memory.swap) || {};
+      const s = sevClass(m.percent, 90, 75);
+      const s2 = sevClass(sw.percent, 90, 75);
+      let html = `
+        <div class="metric">
+          <span class="metric-label">Used</span>
+          <span class="metric-value ${s}">${m.percent != null ? m.percent.toFixed(1) : '—'}%</span>
+          <div class="metric-bar"><div class="metric-bar-fill ${barColor(m.percent,90,75)}" style="width:${m.percent!=null?m.percent:0}%"></div></div>
+        </div>
+        <div class="metric-inline"><span class="metric-label">Total</span><span class="kv">${fmtBytes(m.total)}</span></div>
+        <div class="metric-inline"><span class="metric-label">Swap</span><span class="metric-value ${s2}">${sw.percent != null ? sw.percent.toFixed(1) : '—'}%</span></div>
+        <div class="metric-inline"><span class="metric-label">Free</span><span class="kv">${fmtBytes(m.available)}</span></div>
+      `;
+      if (expanded) {
+        html += `
+        <div class="metric-inline"><span class="metric-label">Avail</span><span class="kv">${fmtBytes(m.available)}</span></div>
+        <div class="metric-inline"><span class="metric-label">Cached</span><span class="kv">${fmtBytes(m.cached)}</span></div>
+        <div class="metric-inline"><span class="metric-label">Swap tot</span><span class="kv">${fmtBytes(sw.total)}</span></div>
+        `;
+      }
+      body.innerHTML = html;
+    }
+
+    function renderDiskPanel (el, body, d) {
+      const expanded = el.classList.contains('expanded-tall');
+      const g = d.grouped || {};
+      const s = sevClass(g.percent, 90, 75);
+      let html = `
+        <div class="metric">
+          <span class="metric-label">Used</span>
+          <span class="metric-value ${s}">${g.percent}%</span>
+          <div class="metric-bar"><div class="metric-bar-fill ${barColor(g.percent,90,75)}" style="width:${g.percent}%"></div></div>
+        </div>
+        <div class="metric-inline"><span class="metric-label">Total</span><span class="kv">${fmtBytes(g.total)}</span></div>
+        <div class="metric-inline"><span class="metric-label">Free</span><span class="kv">${fmtBytes(g.free)}</span></div>
+        <div class="metric-inline"><span class="metric-label">Devices</span><span class="kv">${g.count}</span></div>
+      `;
+      if (expanded) {
+        html += (d.per_disk || []).slice(0,4).map(disk => `
+          <div class="metric-inline">
+            <span class="metric-label">${esc(disk.device).replace('/dev/','')}</span>
+            <span class="kv ${sevClass(disk.percent,90,75)}">${disk.percent}% ${fmtBytes(disk.used)}/${fmtBytes(disk.total)}</span>
+          </div>
+        `).join('');
+      }
+      body.innerHTML = html;
+    }
+
+    function renderNetworkPanel (el, body, d) {
+      const expanded = el.classList.contains('expanded-tall');
+      const ifaces = d.per_interface || [];
+      const up = ifaces.filter(i => i.isup).length;
+      const down = ifaces.length - up;
+      let html = `
+        <div class="metric-inline"><span class="metric-label">Ifaces</span><span class="kv">${ifaces.length}</span></div>
+        <div class="metric-inline"><span class="metric-label">Conns</span><span class="kv">${d.active_connections != null ? d.active_connections : '—'}</span></div>
+        <div class="metric-inline"><span class="metric-label">Up</span><span class="kv">${up}</span></div>
+        <div class="metric-inline"><span class="metric-label">Down</span><span class="kv ${down>0?'text-critical':'text-ok'}">${down}</span></div>
+      `;
+      if (expanded) {
+        html += (ifaces.slice(0,4)).map(i => {
+          const isDown = !i.isup;
+          const s = isDown ? 'critical' : 'ok';
+          const errs = (i.errin||0) + (i.errout||0) + (i.dropin||0) + (i.dropout||0);
+          return `
+          <div class="metric-inline">
+            <span class="metric-label">${esc(i.interface)}</span>
+            <span class="kv ${s}">${isDown ? 'DOWN' : (i.ipv4||[]).join(',') || '—'}</span>
+          </div>
+          <div class="metric-inline">
+            <span class="metric-label">&#8594; ${esc(i.interface)}</span>
+            <span class="kv text-small">${fmtBytes(i.bytes_recv)} in / ${fmtBytes(i.bytes_sent)} out${errs>0 ? ' | errs:'+errs : ''}</span>
+          </div>`;
+        }).join('');
+      }
+      body.innerHTML = html;
+    }
+
+    function renderGpuPanel (el, body, d) {
+      const expanded = el.classList.contains('expanded-tall');
+      const g = d.grouped || {};
+      if (!g.available) {
+        body.innerHTML = '<div class="panel-empty">GPU unavailable: ' + esc(g.reason || 'unknown') + '</div>';
+        return;
+      }
+      let html = `
+        <div class="metric-inline"><span class="metric-label">GPUs</span><span class="kv">${g.count}</span></div>
+        <div class="metric-inline"><span class="metric-label">Avg Util</span><span class="kv">${g.utilization_percent != null ? g.utilization_percent.toFixed(1)+'%' : '—'}</span></div>
+        <div class="metric-inline"><span class="metric-label">Mem %</span><span class="kv">${g.memory_percent != null ? g.memory_percent.toFixed(1)+'%' : '—'}</span></div>
+        <div class="metric-inline"><span class="metric-label">Max Temp</span><span class="kv">${g.temperature_c != null ? g.temperature_c+'°C' : '—'}</span></div>
+      `;
+      if (expanded) {
+        html += `
+        <div class="metric-inline"><span class="metric-label">Power</span><span class="kv">${g.power_w != null ? g.power_w+' W' : '—'}</span></div>
+        ` + (d.per_gpu || []).slice(0,3).map(gpu => `
+          <div class="metric-inline">
+            <span class="metric-label">GPU${gpu.index}</span>
+            <span class="kv text-small">${esc(gpu.name||'GPU').slice(0,20)} ${gpu.utilization_percent!=null?gpu.utilization_percent.toFixed(0)+'%':'—'} ${gpu.temperature_c!=null?gpu.temperature_c+'°C':'—'}</span>
+          </div>
+        `).join('');
+      }
+      body.innerHTML = html;
+    }
+
+    function renderNvramPanel (el, body, d) {
+      const expanded = el.classList.contains('expanded-tall');
+      const g = d.grouped || {};
+      let html = `
+        <div class="metric-inline"><span class="metric-label">Devices</span><span class="kv">${g.count}</span></div>
+        <div class="metric-inline"><span class="metric-label">Critical</span><span class="kv ${g.any_critical_warning ? 'text-critical' : 'text-ok'}">${g.any_critical_warning ? 'YES' : 'no'}</span></div>
+        <div class="metric-inline"><span class="metric-label">Max Temp</span><span class="kv">${g.max_temperature_c != null ? g.max_temperature_c+'°C' : '—'}</span></div>
+      `;
+      if (expanded) {
+        html += (d.per_device || []).slice(0,3).map(dev => `
+          <div class="metric-inline">
+            <span class="metric-label">${esc(dev.device_path).replace('/dev/','')}</span>
+            <span class="kv text-small">${dev.used_percent!=null?dev.used_percent+'%':'—'} ${dev.temperature_c!=null?dev.temperature_c+'°C':'—'}</span>
+          </div>
+        `).join('');
+      }
+      body.innerHTML = html;
+    }
+
+    function renderProcessesPanel (el, body, d) {
+      const expanded = el.classList.contains('expanded-tall');
+      body.innerHTML = `
+        <div class="metric-inline"><span class="metric-label">Procs</span><span class="kv">${d.count}</span></div>
+        <div class="metric-inline"><span class="metric-label">Zombies</span><span class="kv ${d.zombie_count>5?'text-critical':'text-ok'}">${d.zombie_count}</span></div>
+        <div class="metric-inline"><span class="metric-label">Top CPU</span><span class="kv text-small">${(d.top_cpu||[]).slice(0,3).map(p => esc(p.name||'')+' '+(p.cpu_percent||0).toFixed(0)+'%').join(', ') || '—'}</span></div>
+        <div class="metric-inline"><span class="metric-label">Top Mem</span><span class="kv text-small">${(d.top_memory||[]).slice(0,3).map(p => esc(p.name||'')+' '+(p.memory_percent||0).toFixed(0)+'%').join(', ') || '—'}</span></div>
+        ${expanded ? `<div class="metric-inline"><span class="metric-label">Top IO</span><span class="kv text-small">${(d.top_io||[]).slice(0,3).map(p => esc(p.name||'')+' r'+fmtBytes(p.io_read_bytes)+' w'+fmtBytes(p.io_write_bytes)).join(', ') || '—'}</span></div>` : ``}
+      `;
+    }
+
+    function renderSecurityPanel (el, body, d) {
+      const expanded = el.classList.contains('expanded-tall');
+      const fails = (d.auth_events || []).filter(a => a.type === 'failed_login').length;
+      const accepted = (d.auth_events || []).filter(a => a.type === 'accepted_login').length;
+      let html = `
+        <div class="metric-inline"><span class="metric-label">Events</span><span class="kv">${d.auth_event_count}</span></div>
+        <div class="metric-inline"><span class="metric-label">Failed</span><span class="kv ${fails>10?'text-critical':'text-warning'}">${fails}</span></div>
+        <div class="metric-inline"><span class="metric-label">Accepted</span><span class="kv">${accepted}</span></div>
+        <div class="metric-inline"><span class="metric-label">Users</span><span class="kv">${(d.recent_users||[]).length}</span></div>
+      `;
+      if (expanded) {
+        html += (d.auth_events || []).slice(0,3).map(ev => `
+          <div class="metric-inline">
+            <span class="metric-label">${esc(ev.type)}</span>
+            <span class="kv text-small">${esc(ev.user)} @ ${esc(ev.source)}</span>
+          </div>
+        `).join('');
+      }
+      body.innerHTML = html;
+    }
+
+    function renderErrorsPanel (el, body, d) {
+      const expanded = el.classList.contains('expanded-tall');
+      const crit = (d.events || []).filter(e => e.severity === 'critical').length;
+      let html = `
+        <div class="metric-inline"><span class="metric-label">Errors</span><span class="kv ${crit>0?'text-critical':d.count>0?'text-warning':'text-ok'}">${d.count}</span></div>
+        <div class="metric-inline"><span class="metric-label">Critical</span><span class="kv ${crit>0?'text-critical':'text-ok'}">${crit}</span></div>
+        ${(d.events || []).slice(0,2).map(ev => `
+          <div class="metric-inline">
+            <span class="metric-label">${esc(ev.type)}</span>
+            <span class="kv text-small">${esc(ev.message)}</span>
+          </div>
+        `).join('')}
+      `;
+      if (expanded) {
+        html += (d.events || []).slice(2,7).map(ev => `
+          <div class="metric-inline">
+            <span class="metric-label">${esc(ev.type)}</span>
+            <span class="kv text-small">${esc(ev.message)}</span>
+          </div>
+        `).join('');
+      }
+      body.innerHTML = html;
+    }
+
+    function renderSensorsPanel (el, body, d) {
+      const expanded = el.classList.contains('expanded-tall');
+      const maxT = Math.max(...(d.per_sensor || []).map(s => s.current || 0));
+      let html = `
+        <div class="metric-inline"><span class="metric-label">Sensors</span><span class="kv">${d.count}</span></div>
+        <div class="metric-inline"><span class="metric-label">Max Temp</span><span class="kv ${maxT>=85?'text-critical':maxT>=70?'text-warning':'text-ok'}">${maxT!=null?maxT+'°C':'—'}</span></div>
+        ${(d.per_sensor || []).slice(0,2).map(s => `
+          <div class="metric-inline">
+            <span class="metric-label">${esc(s.name||s.adapter)}</span>
+            <span class="kv ${sevClass(s.current,85,70)}">${s.current!=null?s.current+'°C':'—'}</span>
+          </div>
+        `).join('')}
+      `;
+      if (expanded) {
+        html += (d.per_sensor || []).slice(2,8).map(s => `
+          <div class="metric-inline">
+            <span class="metric-label">${esc(s.name||s.adapter)}</span>
+            <span class="kv ${sevClass(s.current,85,70)}">${s.current!=null?s.current+'°C':'—'}</span>
+          </div>
+        `).join('');
+      }
+      body.innerHTML = html;
+    }
+
+    function renderBatteryPanel (el, body, d) {
+      if (!d.available) {
+        body.innerHTML = '<div class="panel-empty">No battery: ' + esc(d.reason) + '</div>';
+        return;
+      }
+      body.innerHTML = `
+        <div class="metric-inline"><span class="metric-label">Charge</span><span class="kv">${d.percent}%</span></div>
+        <div class="metric-inline"><span class="metric-label">Plugged</span><span class="kv">${d.power_plugged ? 'yes' : 'no'}</span></div>
+        <div class="metric-inline"><span class="metric-label">Left</span><span class="kv">${d.secs_left != null ? fmtSec(d.secs_left) : '—'}</span></div>
+      `;
+    }
+
+    function renderServicesPanel (el, body, d) {
+      const expanded = el.classList.contains('expanded-tall');
+      let html = `
+        <div class="metric-inline"><span class="metric-label">Failed</span><span class="kv ${d.failed_count>0?'text-critical':'text-ok'}">${d.failed_count}</span></div>
+        ${(d.failed || []).slice(0,3).map(s => `
+          <div class="metric-inline">
+            <span class="metric-label">${esc(s.unit)}</span>
+            <span class="kv text-small text-critical">${esc(s.active)}</span>
+          </div>
+        `).join('')}
+      `;
+      if (expanded) {
+        html += (d.failed || []).slice(3,9).map(s => `
+          <div class="metric-inline">
+            <span class="metric-label">${esc(s.unit)}</span>
+            <span class="kv text-small text-critical">${esc(s.active)}</span>
+          </div>
+        `).join('');
+      }
+      body.innerHTML = html;
+    }
+
+    function renderDockerPanel (el, body, d) {
+      const expanded = el.classList.contains('expanded-tall');
+      if (!d.available) {
+        body.innerHTML = '<div class="panel-empty">Docker: ' + esc(d.reason) + '</div>';
+        return;
+      }
+      let html = `
+        <div class="metric-inline"><span class="metric-label">Containers</span><span class="kv">${d.count}</span></div>
+        ${(d.containers || []).slice(0,3).map(c => `
+          <div class="metric-inline">
+            <span class="metric-label">${esc(c.name)}</span>
+            <span class="kv text-small">${esc(c.state)}</span>
+          </div>
+        `).join('')}
+      `;
+      if (expanded) {
+        html += (d.containers || []).slice(3,9).map(c => `
+          <div class="metric-inline">
+            <span class="metric-label">${esc(c.name)}</span>
+            <span class="kv text-small">${esc(c.state)}</span>
+          </div>
+        `).join('');
+      }
+      body.innerHTML = html;
+    }
+
+    function renderLogsPanel (el, body, d) {
+      const expanded = el.classList.contains('expanded-tall');
+      const n = expanded ? 6 : 2;
+      const h = expanded ? '120px' : '46px';
+      body.innerHTML = `
+        <div class="metric-inline"><span class="metric-label">Path</span><span class="kv text-small mono">${esc(d.path || 'none')}</span></div>
+        <div class="metric-inline"><span class="metric-label">Lines</span><span class="kv">${d.count}</span></div>
+        <div style="font-family:var(--font-mono);font-size:.68rem;color:var(--muted);margin-top:.3rem;line-height:1.4;max-height:${h};overflow:hidden;">
+          ${(d.lines || []).slice(0,n).map(l => esc(l)).join('<br>') || '(empty)'}
+        </div>
+      `;
+    }
+
+    function renderSessionsPanel (el, body, d) {
+      const expanded = el.classList.contains('expanded-tall');
+      body.innerHTML = `
+        <div class="metric-inline"><span class="metric-label">Sessions</span><span class="kv">${d.count}</span></div>
+        ${(d.sessions || []).slice(0, expanded ? 6 : 3).map(s => `
+          <div class="metric-inline">
+            <span class="metric-label">${esc(s.user)}</span>
+            <span class="kv text-small">${esc(s.line)} ${esc(s.host)}</span>
+          </div>
+        `).join('')}
+      `;
+    }
+
+    function renderPortsPanel (el, body, d) {
+      const expanded = el.classList.contains('expanded-tall');
+      body.innerHTML = `
+        <div class="metric-inline"><span class="metric-label">Listeners</span><span class="kv">${d.listener_count}</span></div>
+        <div class="metric-inline"><span class="metric-label">Established</span><span class="kv">${d.established_count}</span></div>
+        ${(d.listeners || []).slice(0, expanded ? 6 : 2).map(l => `
+          <div class="metric-inline">
+            <span class="metric-label">${esc(l.local)}</span>
+            <span class="kv text-small">pid ${l.pid}</span>
+          </div>
+        `).join('')}
+      `;
+    }
+
+    function renderUpdatesPanel (el, body, d) {
+      body.innerHTML = `
+        <div class="metric-inline"><span class="metric-label">Pending</span><span class="kv ${d.pending_updates>0?'text-warning':'text-ok'}">${d.pending_updates}</span></div>
+        <div class="metric-inline"><span class="metric-label">Security</span><span class="kv ${d.security_updates>0?'text-critical':'text-ok'}">${d.security_updates}</span></div>
+      `;
+    }
+
+    function renderNtpPanel (el, body, d) {
+      body.innerHTML = `
+        <div class="metric-inline"><span class="metric-label">Enabled</span><span class="kv ${d.ntp_enabled?'text-ok':'text-warning'}">${d.ntp_enabled?'yes':'no'}</span></div>
+        <div class="metric-inline"><span class="metric-label">Synced</span><span class="kv ${d.ntp_synced?'text-ok':'text-warning'}">${d.ntp_synced?'yes':'no'}</span></div>
+      `;
+    }
+
+    function renderCronPanel (el, body, d) {
+      body.innerHTML = `
+        <div class="metric-inline"><span class="metric-label">Jobs</span><span class="kv">${d.count}</span></div>
+      `;
+    }
+
+    // ── Start ──
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>

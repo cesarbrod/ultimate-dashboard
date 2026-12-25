@@ -1,0 +1,45 @@
+{
+  "version": "1.0.0",
+  "server": {
+    "host": "127.0.0.1",
+    "port": 5000,
+    "debug": false
+  },
+  "polling": {
+    "always_on_interval_seconds": 15,
+    "on_demand_visible_interval_seconds": 5,
+    "on_demand_hidden_interval_seconds": 60
+  },
+  "thresholds": {
+    "cpu_percent_critical": 90,
+    "cpu_percent_warning": 75,
+    "memory_percent_critical": 90,
+    "memory_percent_warning": 75,
+    "disk_percent_critical": 90,
+    "disk_percent_warning": 75,
+    "load_per_cpu_critical": 4.0,
+    "load_per_cpu_warning": 2.0,
+    "temperature_critical_c": 85,
+    "temperature_warning_c": 70
+  },
+  "alerts": {
+    "sound_enabled": false,
+    "sound_file": "/usr/share/sounds/alsa/Front_Center.wav",
+    "auto_expand_attention": true
+  },
+  "ignored": {
+    "mounts": ["/proc", "/sys", "/dev", "/run", "/boot/efi"],
+    "filesystems": ["proc", "sysfs", "devtmpfs", "tmpfs"],
+    "interfaces": ["lo"],
+    "process_names": []
+  },
+  "health": {
+    "always_on_items": [
+      "load_average",
+      "cpu_pressure",
+      "memory_pressure",
+      "disk_pressure",
+      "critical_alerts"
+    ]
+  }
+}
