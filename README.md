@@ -8,6 +8,8 @@ Designed to be run as root on the machine you want to monitor. Nothing is sent t
 http://127.0.0.1:5000
 ```
 
+![ultimate-dashboard screenshot](screenshot/ud.png)
+
 ## Features
 
 - **20 compact panels** visible at once on one page (System Health, CPU, Memory, Disk, Network, GPU, NVRAM, Processes, Security, Errors, Sensors, Battery, Services, Docker, Logs, Sessions, Ports, Updates, NTP, Cron)
